@@ -79,13 +79,20 @@ if echo "$@" | grep -q -- "--no-test"; then
     exit 0
 fi
 
-pytest tests/
+# Run pytest before pushing
+echo "Running tests with pytest..."
+pytest
 
+# If tests fail, prevent the push
 if [ $? -ne 0 ]; then
-  echo "Tests failed. Please fix the issues before pushing."
-  echo "If needed, you can force push using the --no-test option."
-  exit 1
+    echo "Tests failed. Aborting push."
+    echo "You can bypass this check by running 'git push --no-test'."
+    exit 1
 fi
+
+# If tests pass, continue with the push
+echo "Tests passed. Proceeding with push."
+exit 0
 ```
 
 This script runs the tests, and if any fail, the push is aborted. You can use the `--no-test` option to bypass this hook if needed:
